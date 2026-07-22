@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flow — Feature Batch 2</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    background: #F5F0EB;
+    color: #1A1A1A;
+    min-height: 100vh;
+    padding: 32px;
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 32px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid #E8E0D8;
+  }
+
+  .header h1 {
+    font-size: 24px;
+    font-weight: 700;
+    color: #1A1A1A;
+    letter-spacing: -0.5px;
+  }
+
+  .header .subtitle {
+    font-size: 13px;
+    color: #6B6560;
+    margin-top: 4px;
+  }
+
+  .header .timestamp {
+    font-size: 12px;
+    color: #9B9490;
+    text-align: right;
+  }
+
+  .board {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  .column {
+    background: #FFFFFF;
+    border-radius: 12px;
+    padding: 0;
+    min-height: 400px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    border: 1px solid #E8E0D8;
+    overflow: hidden;
+  }
+
+  .column-header {
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #E8E0D8;
+  }
+
+  .column-title {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .column-count {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 10px;
+    min-width: 22px;
+    text-align: center;
+  }
+
+  .column.backlog .column-header { background: #F8F6F4; }
+  .column.backlog .column-title { color: #6B6560; }
+  .column.backlog .column-count { background: #E8E0D8; color: #6B6560; }
+
+  .column.todo .column-header { background: #FFF8F0; }
+  .column.todo .column-title { color: #D97757; }
+  .column.todo .column-count { background: #FDEBD0; color: #D97757; }
+
+  .column.doing .column-header { background: #F0F4FF; }
+  .column.doing .column-title { color: #4A6FA5; }
+  .column.doing .column-count { background: #D6E4F7; color: #4A6FA5; }
+
+  .column.done .column-header { background: #F0F8F0; }
+  .column.done .column-title { color: #4A8C5C; }
+  .column.done .column-count { background: #D4EDDA; color: #4A8C5C; }
+
+  .column-body {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .card {
+    background: #FFFFFF;
+    border: 1px solid #E8E0D8;
+    border-radius: 8px;
+    padding: 14px 16px;
+    transition: box-shadow 0.15s ease;
+  }
+
+  .card:hover {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  }
+
+  .card-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #1A1A1A;
+    line-height: 1.4;
+    margin-bottom: 8px;
+  }
+
+  .card-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .tag {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+
+  .tag.feature { background: #FDEBD0; color: #D97757; }
+  .tag.bug { background: #F8D7DA; color: #B04050; }
+  .tag.chore { background: #E8E0D8; color: #6B6560; }
+  .tag.docs { background: #D6E4F7; color: #4A6FA5; }
+  .tag.test { background: #D4EDDA; color: #4A8C5C; }
+  .tag.design { background: #E8D8F0; color: #7B5EA7; }
+
+  .priority {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .priority.high { background: #D9534F; }
+  .priority.medium { background: #D97757; }
+  .priority.low { background: #9B9490; }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: #9B9490;
+    font-size: 12px;
+    font-style: italic;
+  }
+
+  @media (max-width: 1024px) {
+    .board { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 600px) {
+    body { padding: 16px; }
+    .board { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>Flow — Feature Batch 2</h1>
+    <div class="subtitle">Undo/redo · multi-select · auto-layout · version history · share/SVG · MCP — red/green gated</div>
+  </div>
+  <div class="timestamp">Updated: 2026-07-10 20:45</div>
+</div>
+
+<div class="board">
+
+  <div class="column backlog">
+    <div class="column-header">
+      <span class="column-title">Backlog</span>
+      <span class="column-count">4</span>
+    </div>
+    <div class="column-body">
+      <div class="card">
+        <div class="card-title">Adversarial verification sweep (workflow)</div>
+        <div class="card-meta">
+          <span class="tag test">test</span>
+          <span class="priority high"></span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Browser QA: all editor features live</div>
+        <div class="card-meta">
+          <span class="tag test">test</span>
+          <span class="priority high"></span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Spec folder: one spec per new feature</div>
+        <div class="card-meta">
+          <span class="tag docs">docs</span>
+          <span class="priority medium"></span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Deploy to Railway + prod smoke</div>
+        <div class="card-meta">
+          <span class="tag chore">chore</span>
+          <span class="priority high"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="column todo">
+    <div class="column-header">
+      <span class="column-title">Todo</span>
+      <span class="column-count">6</span>
+    </div>
+    <div class="column-body">
+      <div class="card">
+        <div class="card-title">Undo/redo: history stack + keyboard</div>
+        <div class="card-meta">
+          <span class="tag feature">feature</span>
+          <span class="priority high"></span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Multi-select: marquee, guides, align, nudge</div>
+        <div class="card-meta">
+          <span class="tag feature">feature</span>
+          <span class="priority high"></span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Auto-layout: shared module + button + agent tool</div>
+        <div class="card-meta">
+          <span class="tag feature">feature</span>
+          <span class="priority high"></span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Version history: revisions, API, panel</div>
+        <div class="card-meta">
+          <span class="tag feature">feature</span>
+          <span class="priority high"></span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Share links + live SVG endpoint + viewer</div>
+        <div class="card-meta">
+          <span class="tag feature">feature</span>
+          <span class="priority high"></span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Flow MCP server (streamable HTTP)</div>
+        <div class="card-meta">
+          <span class="tag feature">feature</span>
+          <span class="priority high"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="column doing">
+    <div class="column-header">
+      <span class="column-title">Doing</span>
+      <span class="column-count">1</span>
+    </div>
+    <div class="column-body">
+      <div class="card">
+        <div class="card-title">Test infra: node:test harness + app extraction</div>
+        <div class="card-meta">
+          <span class="tag chore">chore</span>
+          <span class="priority high"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="column done">
+    <div class="column-header">
+      <span class="column-title">Done</span>
+      <span class="column-count">0</span>
+    </div>
+    <div class="column-body">
+      <div class="empty-state">No tasks</div>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

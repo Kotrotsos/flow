@@ -1,0 +1,246 @@
+/* ============================================================
+   Caret — Terminal Design System tokens
+   Imported from the "Terminal application design system"
+   claude.ai/design project. Light is the token default;
+   dark overrides apply under [data-theme="dark"].
+   ============================================================ */
+
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400;1,500&display=swap");
+
+:root {
+  /* --- Neutral scale (cool, hue ~250, very low chroma) --- */
+  --n-0: #ffffff;
+  --n-25: #f6f8fa;
+  --n-50: #eceff4;
+  --n-100: #e4e9f0;
+  --n-150: #dbe1ea;
+  --n-200: #cdd4de;
+  --n-250: #c6cdd7;
+  --n-300: #b6becb;
+  --n-400: #9aa3b2;
+  --n-500: #8a93a4;
+  --n-600: #6b7280;
+  --n-700: #4b5563;
+  --n-800: #343a44;
+  --n-900: #20242b;
+  --n-950: #12151a;
+
+  /* --- Accent blues --- */
+  --blue-50: #eaf2fb;
+  --blue-100: #d3e4f7;
+  --blue-200: #a9cbf0;
+  --blue-300: #7fb2e8;
+  --blue-400: #4f97df;
+  --blue-500: #2a82d6;
+  --blue-600: #1e6bc0;
+  --blue-700: #175699;
+  --blue-800: #124372;
+
+  /* --- Success green --- */
+  --green-50: #e7f4ea;
+  --green-100: #c9e7d1;
+  --green-300: #5cbf76;
+  --green-500: #239a3f;
+  --green-600: #1c7e33;
+  --green-700: #166528;
+
+  /* --- Warning / danger --- */
+  --amber-50: #fbf3e2;
+  --amber-100: #f6e3ba;
+  --amber-500: #c9820a;
+  --amber-600: #a66a06;
+  --red-50: #fbeaea;
+  --red-100: #f6cfd0;
+  --red-500: #d33b3b;
+  --red-600: #b42f2f;
+
+  /* --- macOS traffic-light dots --- */
+  --dot-red: #ff5f57;
+  --dot-yellow: #febc2e;
+  --dot-green: #28c840;
+
+  /* --- Surfaces (back → front) --- */
+  --surface-app: var(--n-100);
+  --surface-rail: var(--n-250);
+  --surface-panel: var(--n-100);
+  --surface-content: var(--n-50);
+  --surface-raised: var(--n-25);
+  --surface-overlay: var(--n-0);
+  --surface-input: var(--n-0);
+  --surface-hover: var(--n-150);
+  --surface-active: var(--n-200);
+  --surface-selected: var(--blue-50);
+
+  /* --- Text --- */
+  --text-strong: var(--n-900);
+  --text-primary: var(--n-800);
+  --text-secondary: var(--n-600);
+  --text-muted: var(--n-500);
+  --text-ghost: #8b9eb6;
+  --text-on-accent: #ffffff;
+  --text-link: var(--blue-600);
+  --text-link-hover: var(--blue-700);
+
+  /* --- Borders --- */
+  --border-subtle: var(--n-150);
+  --border-default: var(--n-200);
+  --border-strong: var(--n-300);
+  --border-focus: var(--blue-500);
+
+  /* --- Interactive intents --- */
+  --accent: var(--blue-500);
+  --accent-hover: var(--blue-600);
+  --accent-quiet: var(--blue-50);
+  --primary: var(--green-500);
+  --primary-hover: var(--green-600);
+  --primary-quiet: var(--green-50);
+
+  /* --- Status --- */
+  --success: var(--green-600);
+  --warning: var(--amber-600);
+  --danger: var(--red-500);
+  --info: var(--blue-600);
+  --error: var(--red-500);
+
+  --selection-bg: color-mix(in srgb, var(--blue-500) 22%, transparent);
+
+  /* --- Typography --- */
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI",
+    system-ui, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", "Menlo",
+    "Cascadia Code", "Consolas", monospace;
+
+  --text-2xs: 10px;
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-base: 13px;
+  --text-md: 14px;
+  --text-lg: 16px;
+  --text-xl: 20px;
+  --text-2xl: 26px;
+  --text-3xl: 34px;
+
+  --mono-xs: 11px;
+  --mono-sm: 12px;
+  --mono-base: 13px;
+  --mono-md: 14px;
+  --mono-lg: 16px;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  --leading-tight: 1.25;
+  --leading-ui: 1.4;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.65;
+
+  --tracking-label: 0.06em;
+  --tracking-caps: 0.04em;
+  --tracking-tight: -0.01em;
+
+  /* --- Elevation --- */
+  --shadow-xs: 0 1px 1px rgba(20, 27, 45, 0.05);
+  --shadow-sm: 0 1px 2px rgba(20, 27, 45, 0.06), 0 1px 1px rgba(20, 27, 45, 0.04);
+  --shadow-md: 0 4px 12px rgba(20, 27, 45, 0.1), 0 1px 3px rgba(20, 27, 45, 0.06);
+  --shadow-lg: 0 12px 32px rgba(20, 27, 45, 0.16), 0 3px 8px rgba(20, 27, 45, 0.08);
+  --shadow-xl: 0 24px 60px rgba(20, 27, 45, 0.22), 0 6px 16px rgba(20, 27, 45, 0.1);
+  --shadow-inset: inset 0 1px 2px rgba(20, 27, 45, 0.05);
+  --ring-width: 2px;
+  --ring: 0 0 0 var(--ring-width) color-mix(in srgb, var(--accent) 45%, transparent);
+
+  /* --- ANSI (light-calibrated) --- */
+  --ansi-black: #2a2e37;
+  --ansi-red: #c7362f;
+  --ansi-green: #1f8a44;
+  --ansi-yellow: #9a6a00;
+  --ansi-blue: #2a62d6;
+  --ansi-magenta: #9a44c7;
+  --ansi-cyan: #147a8c;
+  --ansi-white: #6b7280;
+
+  /* --- Terminal semantics --- */
+  --term-bg: var(--n-0);
+  --term-fg: var(--n-900);
+  --term-dim: var(--n-500);
+  --term-cursor: var(--accent);
+  --term-cursor-text: var(--n-0);
+  --term-selection: var(--selection-bg);
+  --term-prompt: var(--ansi-green);
+  --term-path: var(--ansi-blue);
+  --term-git: var(--ansi-magenta);
+  --term-success: var(--ansi-green);
+  --term-error: var(--ansi-red);
+  --term-warn: var(--ansi-yellow);
+}
+
+/* ============================================================
+   DARK THEME
+   ============================================================ */
+[data-theme="dark"] {
+  --n-0: #23262e;
+  --n-25: #1f222a;
+  --n-50: #14161b;
+  --n-100: #1c1f26;
+  --n-150: #23272f;
+  --n-200: #2a2e37;
+  --n-250: #191c22;
+  --n-300: #373c47;
+  --n-400: #565d6b;
+  --n-500: #6c7482;
+  --n-600: #8b93a1;
+  --n-700: #aab1bd;
+  --n-800: #cdd2db;
+  --n-900: #e6e9ef;
+  --n-950: #f4f6f9;
+
+  --blue-500: #4f97df;
+  --blue-600: #6aa8ea;
+  --green-500: #2ea043;
+  --green-600: #3fb950;
+
+  --surface-app: var(--n-100);
+  --surface-rail: var(--n-250);
+  --surface-panel: var(--n-100);
+  --surface-content: var(--n-50);
+  --surface-raised: var(--n-0);
+  --surface-overlay: #262a33;
+  --surface-input: #14161b;
+  --surface-hover: rgba(255, 255, 255, 0.05);
+  --surface-active: rgba(255, 255, 255, 0.09);
+  --surface-selected: color-mix(in srgb, var(--blue-500) 20%, transparent);
+
+  --text-ghost: #5f7289;
+  --text-on-accent: #0d1b12;
+  --text-link: var(--blue-600);
+  --text-link-hover: #8fbef0;
+
+  --primary-hover: var(--green-600);
+  --selection-bg: color-mix(in srgb, var(--blue-500) 30%, transparent);
+  --error: #e2685c;
+  --danger: #e06055;
+
+  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 14px 40px rgba(0, 0, 0, 0.55), 0 3px 10px rgba(0, 0, 0, 0.45);
+  --shadow-xl: 0 28px 70px rgba(0, 0, 0, 0.6), 0 8px 20px rgba(0, 0, 0, 0.5);
+  --shadow-inset: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+
+  --ansi-black: #3a3f4b;
+  --ansi-red: #f0665f;
+  --ansi-green: #5fd08a;
+  --ansi-yellow: #e3b341;
+  --ansi-blue: #6aa0ff;
+  --ansi-magenta: #d08bf0;
+  --ansi-cyan: #5fd0d8;
+  --ansi-white: #c8cdd8;
+
+  --term-bg: var(--n-50);
+  --term-fg: #e6e9ef;
+  --term-dim: var(--n-500);
+  --term-cursor: #7ee0a3;
+  --term-cursor-text: var(--n-50);
+  --term-prompt: var(--ansi-green);
+  --term-path: var(--ansi-blue);
+  --term-git: var(--ansi-magenta);
+}
