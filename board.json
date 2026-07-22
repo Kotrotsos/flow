@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "title": "Flow \u2014 Feature Batch 2",
+  "subtitle": "Undo/redo \u00b7 multi-select \u00b7 auto-layout \u00b7 version history \u00b7 share/SVG \u00b7 MCP \u2014 red/green gated",
+  "updated_at": "2026-07-11 02:42",
+  "tasks": [
+    {
+      "id": "t_1a2b3c4d",
+      "title": "Test infra: node:test harness + app extraction",
+      "column": "done",
+      "tag": "chore",
+      "priority": "high",
+      "order": 0
+    },
+    {
+      "id": "t_2b3c4d5e",
+      "title": "Undo/redo: history stack + keyboard",
+      "column": "done",
+      "tag": "feature",
+      "priority": "high",
+      "order": 1
+    },
+    {
+      "id": "t_3c4d5e6f",
+      "title": "Multi-select: marquee, guides, align, nudge",
+      "column": "done",
+      "tag": "feature",
+      "priority": "high",
+      "order": 0
+    },
+    {
+      "id": "t_4d5e6f7a",
+      "title": "Auto-layout: shared module + button + agent tool",
+      "column": "done",
+      "tag": "feature",
+      "priority": "high",
+      "order": 2
+    },
+    {
+      "id": "t_5e6f7a8b",
+      "title": "Version history: revisions, API, panel",
+      "column": "done",
+      "tag": "feature",
+      "priority": "high",
+      "order": 3
+    },
+    {
+      "id": "t_6f7a8b9c",
+      "title": "Share links + live SVG endpoint + viewer",
+      "column": "done",
+      "tag": "feature",
+      "priority": "high",
+      "order": 4
+    },
+    {
+      "id": "t_7a8b9c0d",
+      "title": "Flow MCP server (streamable HTTP)",
+      "column": "done",
+      "tag": "feature",
+      "priority": "high",
+      "order": 0
+    },
+    {
+      "id": "t_8b9c0d1e",
+      "title": "Adversarial verification sweep (workflow)",
+      "column": "done",
+      "tag": "test",
+      "priority": "high",
+      "order": 0
+    },
+    {
+      "id": "t_9c0d1e2f",
+      "title": "Browser QA: all editor features live",
+      "column": "done",
+      "tag": "test",
+      "priority": "high",
+      "order": 1
+    },
+    {
+      "id": "t_0d1e2f3a",
+      "title": "Spec folder: one spec per new feature",
+      "column": "done",
+      "tag": "docs",
+      "priority": "medium",
+      "order": 2
+    },
+    {
+      "id": "t_ad1e2f3b",
+      "title": "Deploy to Railway + prod smoke",
+      "column": "done",
+      "tag": "chore",
+      "priority": "high",
+      "order": 3
+    },
+    {
+      "id": "t_be2f3a4c",
+      "title": "Auto-align rewrite: nudge to neighbors, no sweep",
+      "column": "done",
+      "tag": "feature",
+      "order": 5
+    },
+    {
+      "id": "t_cf3a4b5d",
+      "title": "Align tolerance setting + MCP server install",
+      "column": "done",
+      "tag": "feature",
+      "order": 6
+    },
+    {
+      "id": "t_da4b5c6e",
+      "title": "Autosave: debounced save + flush on exit",
+      "column": "done",
+      "tag": "feature",
+      "order": 7
+    },
+    {
+      "id": "t_eb5c6d7f",
+      "title": "Azure icon set: pluggable iconsets + picker",
+      "column": "done",
+      "tag": "feature",
+      "order": 8
+    }
+  ]
+}
