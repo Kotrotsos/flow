@@ -3,13 +3,15 @@
 //   'agent' — a design-agent run (REST stream OR MCP generate_design): default
 //             2 per minute AND 10 per rolling day.
 //   'mcp'   — a mutating MCP tool call (create/update/delete/auto_layout/share):
-//             default 5 per rolling 30 minutes. Read-only tools are not counted.
+//             default 60 per rolling 30 minutes — generous enough for an
+//             interactive agent editing session, still a hard stop for a
+//             runaway loop. Read-only tools are not counted.
 // Per-user overrides live in user_limits; a NULL column falls back to defaults.
 import { pool } from './db.js'
 
 export const RL_DEFAULTS = {
   agent: { perMin: 2, perDay: 10 },
-  mcp: { perWindow: 5, windowMin: 30 },
+  mcp: { perWindow: 60, windowMin: 30 },
 }
 
 // Enforcement is on by default; the test harness sets FLOW_RATELIMIT=off so the

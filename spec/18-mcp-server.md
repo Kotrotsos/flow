@@ -64,8 +64,10 @@ never protocol errors.
 ## Rate limits
 
 Mutating tools (`create_project`, `create_design`, `update_design`,
-`delete_design`, `auto_layout`, `share_design`) are limited to **5 per rolling
-30 minutes** per user; read-only tools are unlimited. `generate_design` instead
+`delete_design`, `auto_layout`, `share_design`) are limited to **60 per rolling
+30 minutes** per user — generous enough for an interactive agent editing
+session (see spec 21), still a hard stop for a runaway loop; read-only tools
+are unlimited. `generate_design` instead
 counts against the agent limit (2/min, 10/day). Over-limit returns an `isError`
 result with the reason. Defaults are admin-overridable per user (spec 20).
 
