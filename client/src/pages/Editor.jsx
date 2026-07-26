@@ -84,7 +84,7 @@ class SchematicEditor extends React.Component {
     hoverBlock: null,
     settings: { theme: getTheme(), showGrid: true, snapGrid: false, alignTol: 30 },
     settingsOpen: false,
-    historyOpen: false, revisions: null, previewRev: null,
+    historyOpen: false, revisions: null, previewRev: null, externalRev: null,
     linkOpen: false, shareInfo: null, copied: '', mcpOpen: false,
     studioOpen: false, studioText: '', studioErr: null,
     shareOpen: false, shareBg: true, sharePreview: null,
@@ -135,12 +135,14 @@ class SchematicEditor extends React.Component {
         const brand = brands.find((b) => b.id === brandId)
         if (brand) ensureBrandFonts(brand.config)
         blocks.forEach((b) => { if (b.font) ensureFont(b.font) })
+        this._remoteStamp = design.updated_at
         this.setState(
           { design, name: design.name, blocks, conns, brands, brandId, loaded: true, hasCheckpoint: !!design.checkpoint_at, shareInfo: design.share_token ? { shareToken: design.share_token, urls: { page: `${location.origin}/s/${design.share_token}`, svg: `${location.origin}/s/${design.share_token}.svg`, json: `${location.origin}/s/${design.share_token}.json` } } : null },
           () => this._fitView()
         )
       })
       .catch((e) => this.setState({ loadError: e.message }))
+    this._pollTimer = setInterval(this._pollRemote, 4000)
   }
   componentWillUnmount() {
     window.removeEventListener('pointermove', this._onMove)
@@ -150,7 +152,48 @@ class SchematicEditor extends React.Component {
     window.removeEventListener('beforeunload', this._flushSave)
     if (this._canvasEl) this._canvasEl.removeEventListener('wheel', this._onWheel)
     if (this._agentFetchAbort) this._agentFetchAbort.abort()
+    if (this._pollTimer) clearInterval(this._pollTimer)
     this._flushSave()
+  }
+
+  // ---------- external changes (MCP / REST agents) ----------
+  // The design can be rewritten outside this tab — an MCP client, the REST
+  // API, another session. Poll updated_at and pick up external saves: applied
+  // directly when the canvas is clean, offered via a banner when local edits
+  // would be clobbered.
+  _pollRemote = async () => {
+    const st = this.state
+    if (!st.loaded || document.hidden || this._drag) return
+    if (st.agentBusy || st.previewRev || st.saveState === 'saving') return
+    try {
+      const { design } = await api(`/designs/${this.props.designId}`)
+      if (design.updated_at === this._remoteStamp) return
+      if (this._drag || this.state.agentBusy || this.state.previewRev || this.state.saveState === 'saving') return
+      if (this.state.saveState === 'dirty') {
+        if (design.updated_at !== this._ignoreStamp) this.setState({ externalRev: design })
+        return
+      }
+      this._applyRemote(design)
+    } catch (e) { /* transient — retry on the next tick */ }
+  }
+
+  _applyRemote(design) {
+    let data = design.data || {}
+    if (!Array.isArray(data.blocks) && Array.isArray(data.nodes)) data = fromLegacy(data)
+    const blocks = Array.isArray(data.blocks) ? data.blocks : []
+    const conns = Array.isArray(data.conns) ? data.conns : []
+    this._remoteStamp = design.updated_at
+    this._ignoreStamp = null
+    this._reseedFrom(blocks, conns)
+    blocks.forEach((b) => { if (b.font) ensureFont(b.font) })
+    const brand = this.state.brands.find((b) => b.id === design.brand_id)
+    if (brand) ensureBrandFonts(brand.config)
+    this._snapHist('external')
+    this.setState({
+      blocks, conns, name: design.name, brandId: design.brand_id || null,
+      saveState: 'saved', sel: null, externalRev: null,
+      hasCheckpoint: !!design.checkpoint_at,
+    }, () => this._fitView())
   }
 
   // ---------- design agent ----------
@@ -393,8 +436,9 @@ class SchematicEditor extends React.Component {
       brandId: this.state.brandId,
       data: { blocks: this.state.blocks, conns: this.state.conns },
     })
-      .then(() => {
-        if (this._editSeq === seq) { this.setState({ saveState: 'saved' }); this._autosave.cancel() }
+      .then(({ design }) => {
+        if (design) this._remoteStamp = design.updated_at
+        if (this._editSeq === seq) { this.setState({ saveState: 'saved', externalRev: null }); this._autosave.cancel() }
         else { this.setState({ saveState: 'dirty' }); this._autosave.touch() }
       })
       .catch(() => { this.setState({ saveState: 'dirty' }); this._autosave.touch() })
@@ -1031,12 +1075,12 @@ class SchematicEditor extends React.Component {
       ),
       showIconGrid && this._L('Icon', true),
       showIconGrid && h('div', { style: { marginBottom: 8 } },
-        this._seg([{ v: '', t: 'Default' }, { v: 'azure', t: 'Azure' }], this._pickSetFor(b), (v) => {
-          if (v === 'azure') { this._loadIconset('azure'); this.setState({ iconQuery: '' }) }
+        this._seg([{ v: '', t: 'Default' }, { v: 'azure', t: 'Azure' }, { v: 'brand', t: 'Brand' }], this._pickSetFor(b), (v) => {
+          if (v) { this._loadIconset(v); this.setState({ iconQuery: '' }) }
           else if (b.iconSet) this._upBlock(b.id, { iconSet: null, icon: this.ICONS.includes(b.icon) ? b.icon : 'box' })
           this.setState({ pickSet: { id: b.id, set: v } })
         })),
-      showIconGrid && this._pickSetFor(b) === 'azure' ? this._azureIconGrid(b) :
+      showIconGrid && this._pickSetFor(b) ? this._svgIconGrid(b, this._pickSetFor(b)) :
       showIconGrid && h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 6 } },
         this.ICONS.map((nm) => h('button', { key: nm, onClick: () => this._upBlock(b.id, { icon: nm, iconSet: null }), title: nm, style: { aspectRatio: '1', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', borderRadius: 7, background: b.icon === nm && !b.iconSet ? this._tint(b.color, 22) : 'var(--surface-app)', border: '1px solid ' + (b.icon === nm && !b.iconSet ? b.color : 'var(--border-default)'), color: b.icon === nm && !b.iconSet ? b.color : 'var(--text-secondary)' } }, h(Icon, { name: nm, size: 16 })))),
       !isIcon && this._L('Font', true),
@@ -1174,15 +1218,15 @@ class SchematicEditor extends React.Component {
       .catch(() => { this._iconsets[set] = [] })
   }
 
-  _azureIconGrid(b) {
-    const entries = (this._iconsets && this._iconsets.azure) || null
+  _svgIconGrid(b, set) {
+    const entries = (this._iconsets && this._iconsets[set]) || null
     const q = (this.state.iconQuery || '').toLowerCase().trim()
     const hits = entries
       ? (q ? entries.filter((e) => e.title.toLowerCase().includes(q) || e.category.includes(q)) : entries).slice(0, 72)
       : []
     return h('div', null,
       h('input', {
-        value: this.state.iconQuery || '', placeholder: 'Search 600+ Azure icons…',
+        value: this.state.iconQuery || '', placeholder: set === 'azure' ? 'Search 600+ Azure icons…' : 'Search brand icons…',
         onChange: (e) => this.setState({ iconQuery: e.target.value }),
         style: { width: '100%', boxSizing: 'border-box', background: 'var(--surface-input)', border: '1px solid var(--border-default)', borderRadius: 7, padding: '7px 9px', color: 'var(--text-primary)', font: '500 11.5px/1.3 var(--font-ui)', outline: 'none', marginBottom: 8 },
       }),
@@ -1191,9 +1235,9 @@ class SchematicEditor extends React.Component {
         : h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 6, maxHeight: 236, overflowY: 'auto' } },
             hits.map((e) => h('button', {
               key: e.name, title: `${e.title} · ${e.category}`,
-              onClick: () => this._upBlock(b.id, { icon: e.name, iconSet: 'azure' }),
-              style: { aspectRatio: '1', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', borderRadius: 7, padding: 4, background: b.icon === e.name && b.iconSet === 'azure' ? this._tint(b.color, 22) : 'var(--surface-app)', border: '1px solid ' + (b.icon === e.name && b.iconSet === 'azure' ? b.color : 'var(--border-default)') },
-            }, h(Icon, { name: e.name, size: 18, set: 'azure' })))))
+              onClick: () => this._upBlock(b.id, { icon: e.name, iconSet: set }),
+              style: { aspectRatio: '1', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', borderRadius: 7, padding: 4, background: b.icon === e.name && b.iconSet === set ? this._tint(b.color, 22) : 'var(--surface-app)', border: '1px solid ' + (b.icon === e.name && b.iconSet === set ? b.color : 'var(--border-default)') },
+            }, h(Icon, { name: e.name, size: 18, set })))))
   }
 
   _panelMulti(ids) {
@@ -1499,6 +1543,15 @@ class SchematicEditor extends React.Component {
       h('button', { onClick: this._exitPreview, style: { cursor: 'pointer', background: 'var(--surface-raised)', border: '1px solid var(--border-default)', color: 'var(--text-secondary)', borderRadius: 7, padding: '6px 12px', font: '600 11px/1 var(--font-ui)' } }, 'Exit preview'))
   }
 
+  _renderExternalBanner() {
+    const ext = this.state.externalRev
+    if (!ext || this.state.previewRev) return null
+    return h('div', { style: { position: 'absolute', top: 14, left: '50%', transform: 'translateX(-50%)', zIndex: 40, display: 'flex', alignItems: 'center', gap: 12, background: 'var(--surface-panel)', border: '1px solid var(--warning, #e3b341)', borderRadius: 10, boxShadow: 'var(--shadow-md)', padding: '9px 14px' } },
+      h('span', { style: { font: '600 11px/1.4 var(--font-mono)', color: 'var(--warning, #e3b341)' } }, 'design changed outside this editor'),
+      h('button', { onClick: () => this._applyRemote(ext), title: 'Discards your unsaved edits (still available via undo)', style: { cursor: 'pointer', background: 'var(--accent)', border: 'none', color: '#fff', borderRadius: 7, padding: '6px 12px', font: '600 11px/1 var(--font-ui)' } }, 'Load newest'),
+      h('button', { onClick: () => { this._ignoreStamp = ext.updated_at; this.setState({ externalRev: null }) }, title: 'Keep editing — your next save overwrites the external change (recoverable from version history)', style: { cursor: 'pointer', background: 'var(--surface-raised)', border: '1px solid var(--border-default)', color: 'var(--text-secondary)', borderRadius: 7, padding: '6px 12px', font: '600 11px/1 var(--font-ui)' } }, 'Keep mine'))
+  }
+
   _renderZoomBar(view) {
     const btn = (icon, onClick, title) => h('button', { onClick, title, style: { width: 30, height: 30, display: 'flex', alignItems: 'center', justifyContent: 'center', border: 'none', background: 'transparent', color: 'var(--text-secondary)', cursor: 'pointer', borderRadius: 7 } }, h(Icon, { name: icon, size: 15 }))
     return h('div', { onPointerDown: (e) => e.stopPropagation(), style: { position: 'absolute', right: 16, bottom: 16, display: 'flex', alignItems: 'center', gap: 2, padding: 4, background: 'var(--surface-panel)', border: '1px solid var(--border-default)', borderRadius: 10, boxShadow: '0 2px 12px rgba(0,0,0,.28)', zIndex: 20 } },
@@ -1752,7 +1805,8 @@ class SchematicEditor extends React.Component {
           ),
           this._renderZoomBar(view),
           this._renderAgentLog(),
-          this._renderPreviewBanner()
+          this._renderPreviewBanner(),
+          this._renderExternalBanner()
         ),
         // inspector
         h('div', { className: 'stx', style: { width: 288, flex: 'none', background: 'var(--surface-panel)', borderLeft: '1px solid var(--border-default)', display: 'flex', flexDirection: 'column', overflowY: 'auto' } },
