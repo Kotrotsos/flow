@@ -130,7 +130,7 @@ function buildServer(user, baseUrl) {
     return ok(rows[0])
   })
 
-  tool('update_design', 'Update a design: rename, set brand, and/or replace diagram data. Data must be { blocks: [], conns: [] }; it is normalized against the brand palette. Block variants: block, hub, text, icon, container. Blocks take optional iconSet ("azure" — resolve slugs via list_icons), radius (px), font/weight/italic. Icon elements ({ variant:"icon" }) with text labels underneath are the standard cloud-architecture pattern.', {
+  tool('update_design', 'Update a design: rename, set brand, and/or replace diagram data. Data must be { blocks: [], conns: [] }; it is normalized against the brand palette. Block variants: block, hub, text, icon, container. Blocks take optional iconSet ("azure" or "brand" — resolve slugs via list_icons), radius (px), font/weight/italic. Icon elements ({ variant:"icon" }) with text labels underneath are the standard cloud-architecture pattern.', {
     designId: z.number().int(),
     name: z.string().optional(),
     brandId: z.number().int().optional(),
@@ -168,9 +168,9 @@ function buildServer(user, baseUrl) {
     return ok(tpl)
   })
 
-  tool('list_icons', 'Search the icon catalogs for canvas elements. Sets: "lucide" (built-in line icons, tinted by element color) and "azure" (636 official full-color Azure service icons). Returns { set, name, title, category? } — use the exact name as a block\'s "icon", plus "iconSet":"azure" for azure icons. Blocks/hubs/icons all take icons; the icon variant ({ variant:"icon", w:52, h:52 }) with a text label underneath is the standard pattern for cloud architecture diagrams.', {
+  tool('list_icons', 'Search the icon catalogs for canvas elements. Sets: "lucide" (built-in line icons, tinted by element color), "azure" (636 official full-color Azure service icons) and "brand" (the workspace\'s own logos). Returns { set, name, title, category? } — use the exact name as a block\'s "icon", plus "iconSet":"<set>" for non-lucide icons. Blocks/hubs/icons all take icons; the icon variant ({ variant:"icon", w:52, h:52 }) with a text label underneath is the standard pattern for cloud architecture diagrams.', {
     query: z.string().min(1),
-    set: z.enum(['lucide', 'azure']).optional(),
+    set: z.enum(['lucide', 'azure', 'brand']).optional(),
   }, async ({ query, set }) => ok(searchIcons(query, set)))
 
   tool('list_brands', 'List brands/themes (id, name) available for designs.', {}, async () => {

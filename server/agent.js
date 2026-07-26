@@ -55,7 +55,7 @@ Block: { "id", "variant": "block"|"hub"|"text"|"icon", "x", "y", "w", "h", "icon
 - Any block/hub/text may set optional "font" (family name), "weight" (400|500|600|700) and "italic" (boolean) — omit them to inherit the brand typography.
 - "container": a grouping frame drawn BEHIND everything, transparent inside — use it to visually group related blocks (e.g. "INGESTION", "RUNTIME", a system boundary). Fields: "shape": "rect"|"circle", "title" (the group label), "labelPos" ("tl"|"tr"|"bl"|"br" for rect, "top"|"bottom" for circle), "labelInside" (boolean), "dash": "solid"|"dashed"|"dotted", "lineWidth" (1-4), "tint" (boolean, faint fill), and for circles "spin": "none"|"cw"|"ccw" (turn-direction arrow). Size it with ~40px padding around the blocks it groups; never attach connectors to containers.
 - "icon": a standalone icon on the canvas, w:52 h:52 (resize up to ~72 for hero icons). Pairs with a "text" block placed underneath as its label — the go-to pattern for cloud/vendor architecture diagrams.
-- Icon sets: the default set is lucide line icons (tinted by "color"): cpu wrench square-terminal corner-down-left database server cloud git-branch box layers code terminal brain message-square zap file-text check lock pin arrow-right folder globe. There is also "iconSet":"azure" — 636 official full-color Azure service icons. Set "iconSet":"azure" and "icon" to an exact slug found via the find_icons tool (never guess slugs). Azure icons ignore "color" (they are full-color).
+- Icon sets: the default set is lucide line icons (tinted by "color"): cpu wrench square-terminal corner-down-left database server cloud git-branch box layers code terminal brain message-square zap file-text check lock pin arrow-right folder globe. There is also "iconSet":"azure" — 636 official full-color Azure service icons — and "iconSet":"brand" — the workspace's own logos. Set "iconSet" and "icon" to an exact slug found via the find_icons tool (never guess slugs). Azure and brand icons ignore "color" (they are full-color).
 - For AZURE/CLOUD ARCHITECTURE briefs: use azure icons. Two good patterns — (a) icon elements (variant "icon", iconSet "azure", w/h 56-64) with a "text" label centered underneath each (x aligned to icon center, y = icon.y + icon.h + 8), connectors between the icons; (b) blocks with "iconSet":"azure" and the service name as title. Prefer (a) when the brief says icons/architecture map; prefer (b) when descriptions matter. Call find_icons FIRST to resolve every service to a slug before building.
 - Blocks and hubs may set optional "radius" (px corner radius): blocks default to the brand radius, hubs to a full pill.
 - color must come from the palette provided in the design context (azure icons excepted — they render in their own colors).
@@ -96,12 +96,12 @@ const TOOLS = [
   {
     name: 'find_icons',
     description:
-      'Search the icon catalogs. Returns matches as { set, name, title, category? }. set "lucide" = built-in line icons (tinted by element color); set "azure" = 636 official full-color Azure service icons. Use the returned exact name as the block\'s "icon" (with "iconSet":"azure" for azure hits). Always resolve azure slugs through this tool — never guess.',
+      'Search the icon catalogs. Returns matches as { set, name, title, category? }. set "lucide" = built-in line icons (tinted by element color); set "azure" = 636 official full-color Azure service icons; set "brand" = the workspace\'s own logos. Use the returned exact name as the block\'s "icon" (with "iconSet" set to the hit\'s set for non-lucide hits). Always resolve azure/brand slugs through this tool — never guess.',
     input_schema: {
       type: 'object',
       properties: {
         query: { type: 'string', description: 'Service or concept to search for, e.g. "kubernetes", "front door", "storage"' },
-        set: { type: 'string', enum: ['lucide', 'azure'], description: 'Restrict to one set (optional)' },
+        set: { type: 'string', enum: ['lucide', 'azure', 'brand'], description: 'Restrict to one set (optional)' },
       },
       required: ['query'],
     },
