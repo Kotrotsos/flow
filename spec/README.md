@@ -24,8 +24,9 @@ the API, and the design agent.
 | [16-version-history.md](16-version-history.md) | Revisions: record, dedup, preview, restore |
 | [17-share-links.md](17-share-links.md) | Public read-only links + live embeddable SVG |
 | [18-mcp-server.md](18-mcp-server.md) | Model Context Protocol server at /mcp |
-| [19-iconsets.md](19-iconsets.md) | Pluggable icon sets (lucide default, Azure) |
+| [19-iconsets.md](19-iconsets.md) | Pluggable icon sets (lucide default, Azure, brand logos) |
 | [20-admin.md](20-admin.md) | Admin dashboard + per-user rate limits |
+| [21-local-agent-skill.md](21-local-agent-skill.md) | flow-diagrams skill for local coding agents + editor live-pickup of external saves |
 
 Testing: `npm test` runs the node:test suite in `test/` against a local
 Postgres (docker `flow-postgres`, port 5433). Features land red/green: failing
