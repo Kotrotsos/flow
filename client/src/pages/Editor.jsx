@@ -2,6 +2,7 @@ import React from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { api, getToken } from '../api.js'
 import { Icon, BLOCK_ICONS } from '../icons.jsx'
+import { McpConnectDialog } from '../McpConnect.jsx'
 import { getTheme, setTheme } from '../theme.js'
 import { effectiveBrand, ensureBrandFonts, blockVisual, fontCss, ensureFont, FONT_GROUPS, WEIGHTS } from '../brand.js'
 import { createAutosave, createHistory, blocksInRect, alignBlocks, distributeBlocks, computeSnap } from '../editor-core.js'
@@ -1479,37 +1480,7 @@ class SchematicEditor extends React.Component {
   }
 
   _renderMcpHelp() {
-    const st = this.state
-    const origin = location.origin
-    const token = localStorage.getItem('flow.token') || '<token>'
-    const cmd = `claude mcp add --transport http flow ${origin}/mcp --header "Authorization: Bearer ${token}"`
-    const json = JSON.stringify({ mcpServers: { flow: { type: 'http', url: `${origin}/mcp`, headers: { Authorization: `Bearer ${token}` } } } }, null, 2)
-    const codeBox = (text, key, mono) => h('div', { style: { position: 'relative', marginTop: 8 } },
-      h('pre', { style: { margin: 0, background: 'var(--term-bg, #0e1116)', color: 'var(--term-fg, #c9d1de)', border: '1px solid var(--border-default)', borderRadius: 9, padding: '12px 90px 12px 14px', font: '500 11px/1.6 var(--font-mono)', whiteSpace: 'pre-wrap', wordBreak: 'break-all', maxHeight: 150, overflowY: 'auto' } }, text),
-      h('button', { onClick: () => this._copy(text, key), style: { position: 'absolute', top: 8, right: 8, cursor: 'pointer', background: 'var(--surface-raised)', border: '1px solid var(--border-default)', color: st.copied === key ? 'var(--success, #3fb950)' : 'var(--text-secondary)', borderRadius: 7, padding: '6px 11px', font: '600 11px/1 var(--font-ui)' } }, st.copied === key ? 'Copied' : 'Copy'))
-    const hd = (t) => h('div', { style: { font: '700 10px/1 var(--font-mono)', letterSpacing: '.1em', textTransform: 'uppercase', color: 'var(--text-muted)', margin: '18px 0 4px' } }, t)
-    const body = (t) => h('div', { style: { font: '400 12.5px/1.55 var(--font-ui)', color: 'var(--text-secondary)' } }, t)
-    return h('div', { onPointerDown: (e) => { if (e.target === e.currentTarget) this.setState({ mcpOpen: false }) }, style: { position: 'absolute', inset: 0, zIndex: 60, background: 'rgba(4,7,12,.62)', display: 'flex', alignItems: 'center', justifyContent: 'center' } },
-      h('div', { style: { width: 620, maxWidth: '94vw', maxHeight: '86vh', background: 'var(--surface-panel)', border: '1px solid var(--border-strong)', borderRadius: 12, boxShadow: 'var(--shadow-lg)', overflow: 'hidden', display: 'flex', flexDirection: 'column' } },
-        h('div', { style: { display: 'flex', alignItems: 'center', gap: 10, padding: '15px 20px', borderBottom: '1px solid var(--border-default)', background: 'var(--surface-app)', flex: 'none' } },
-          h('span', { style: { color: 'var(--accent)', display: 'flex' } }, h(Icon, { name: 'square-terminal', size: 16 })),
-          h('span', { style: { font: '600 14px/1 var(--font-ui)', color: 'var(--text-strong)', flex: 1 } }, 'Connect Claude via MCP'),
-          h('button', { onClick: () => this.setState({ mcpOpen: false }), title: 'Close', style: { border: 'none', background: 'transparent', cursor: 'pointer', color: 'var(--text-muted)', display: 'flex' } }, h(Icon, { name: 'x', size: 18 }))),
-        h('div', { style: { padding: '4px 20px 20px', overflowY: 'auto' } },
-          hd('What it is'),
-          body('Flow speaks the Model Context Protocol. Any MCP client — Claude Code, Claude Desktop, your own agents — can list projects, create and edit designs, search the icon catalogs, run the design agent on a brief, tidy layouts, and publish share links. The commands below are pre-filled with this server and your personal access token.'),
-          hd('Claude Code — one command'),
-          codeBox(cmd, 'mcp-cmd'),
-          body('Run it in any terminal. New Claude Code sessions get the flow tools automatically.'),
-          hd('Claude Desktop — settings › connectors › edit config'),
-          codeBox(json, 'mcp-json'),
-          hd('Then just ask Claude'),
-          h('ul', { style: { margin: '6px 0 0', paddingLeft: 18, font: '400 12.5px/1.7 var(--font-ui)', color: 'var(--text-secondary)' } },
-            h('li', null, '“Create a design in Flow of our payment pipeline and share it.”'),
-            h('li', null, '“Generate an Azure architecture diagram in Flow: Front Door, App Service, SQL.”'),
-            h('li', null, '“Tidy up design 14 and give me the share link.”')),
-          h('div', { style: { marginTop: 16, font: '400 11px/1.5 var(--font-ui)', color: 'var(--text-muted)', borderTop: '1px solid var(--border-default)', paddingTop: 12 } },
-            'The token is your login for the API — treat it like a password. It expires after 30 days; reopen this dialog for a fresh command.'))))
+    return h(McpConnectDialog, { onClose: () => this.setState({ mcpOpen: false }) })
   }
 
   _renderHistory() {

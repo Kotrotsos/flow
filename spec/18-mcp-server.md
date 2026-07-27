@@ -15,11 +15,12 @@ Implementation: `server/mcp.js`, mounted in `server/app.js`.
   rejected at initialize.
 - Every tool enforces ownership (admin sees all), identical to REST semantics.
 
-In-app help: the editor inspector's empty state has an "Agent access"
-section — "Connect Claude via MCP" opens a dialog with a copyable
-`claude mcp add` one-liner and a Claude Desktop config snippet, both
-pre-filled with the server origin and the signed-in user's token (30-day
-TTL noted in the dialog).
+In-app help: an "Agent access" button in the global header (every page) and
+an "Agent access" section in the editor inspector's empty state both open
+the shared "Connect Claude via MCP" dialog (`client/src/McpConnect.jsx`)
+with a copyable `claude mcp add` one-liner and a Claude Desktop config
+snippet, both pre-filled with the server origin and the signed-in user's
+token (30-day TTL noted in the dialog).
 
 Client config example:
 

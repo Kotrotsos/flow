@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Routes, Route, Link, NavLink, Navigate, useNavigate, useLocation } from 'react-router-dom'
 import { getStoredUser, clearSession } from './api.js'
 import { getTheme, setTheme } from './theme.js'
+import { McpConnectDialog } from './McpConnect.jsx'
 import Login from './pages/Login.jsx'
 import Projects from './pages/Projects.jsx'
 import ProjectDetail from './pages/ProjectDetail.jsx'
@@ -12,6 +13,7 @@ import Brands from './pages/Brands.jsx'
 export default function App() {
   const [user, setUser] = useState(getStoredUser())
   const [theme, setThemeState] = useState(getTheme())
+  const [mcpOpen, setMcpOpen] = useState(false)
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -57,6 +59,9 @@ export default function App() {
           {user.role === 'admin' && <NavLink to="/admin">Admin</NavLink>}
         </nav>
         <div className="spacer" />
+        <button className="btn ghost" onClick={() => setMcpOpen(true)} title="Connect Claude Code or Desktop to this workspace">
+          Agent access
+        </button>
         <select
           value={theme}
           onChange={(e) => switchTheme(e.target.value)}
@@ -79,6 +84,8 @@ export default function App() {
         <Route path="/login" element={<Navigate to="/" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+
+      {mcpOpen && <McpConnectDialog onClose={() => setMcpOpen(false)} />}
     </div>
   )
 }

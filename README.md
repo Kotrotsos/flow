@@ -177,9 +177,9 @@ codebase, author a diagram in your Flow workspace (via the MCP server at
 you — open editors pick up external saves live, so the diagram appears on
 the canvas as the agent works. Install by copying the folder into
 `~/.claude/skills/` (or a project's `.claude/skills/`), then ask your agent
-for e.g. "diagram this repo's architecture in Flow". Connection setup lives
-in the editor: with nothing selected, the right-hand panel shows
-"Agent access" → "Connect Claude via MCP".
+for e.g. "diagram this repo's architecture in Flow". Connection setup: click
+"Agent access" in the top header on any page for a ready-made
+`claude mcp add` command.
 
 By default the skill stamps the workspace logo (the `brand` icon set, see
 `spec/19`) in the top-right corner of new designs — it's an ordinary block
