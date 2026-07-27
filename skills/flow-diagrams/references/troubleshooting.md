@@ -44,6 +44,10 @@ touches nothing else.
 - **Rate limit (agent)** — `generate_design` is capped separately (2/min,
   10/day): it spends the server's Anthropic budget. Author JSON yourself
   instead.
+- **`generate_design` looks like a hang** — it blocks the MCP call for its
+  entire server-side model loop (often minutes) with zero output until done.
+  Never call it as part of a codebase-diagram task; if you must use it, warn
+  the user it will be silent for a while first.
 - **Colors changed after saving** — non-palette colors normalize to the
   nearest of the 7 studio colors. Only use palette hexes (format.md).
 
