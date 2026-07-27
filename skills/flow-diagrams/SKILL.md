@@ -56,11 +56,17 @@ Tokens live 30 days; a 401 means log in again via `POST /api/auth/login`.
    the workspace has one, place its logo mark as an `icon` block in the top
    corner (see `references/patterns.md` § Watermark). Tell the user it's a
    default they can move or delete like any block.
-5. **Create, then verify.** `create_design` (pass `data`, and a `brandId`
-   from `list_brands` if the user has a house theme). Run `verify_design`,
-   fix every issue you agree with, re-verify until clean. Fix errors always;
+5. **Create, then verify.** Designs live in projects: `list_projects` and
+   reuse the obvious match (e.g. a project named after this repo), else
+   `create_project` (repo name, one-line description) — don't ask the user
+   which project unless several plausibly match. Then `create_design` with a
+   `projectId`, your `data`, a descriptive `name`, and a `brandId` from
+   `list_brands` if the user has a house theme. Run `verify_design`, fix
+   every issue you agree with, re-verify until clean. Fix errors always;
    fix warnings unless they're intentional (a deliberate self-loop, say).
    `references/troubleshooting.md` maps every verifier code to its fix.
+   To *edit* an existing diagram instead, find it with `list_designs` and
+   skip to step 7.
 6. **Hand off.** Give the user the editor URL (`$BASE/designs/<designId>`)
    and offer a public link via `share_design`.
 7. **Iterate politely.** The user edits visually while talking to you, so
