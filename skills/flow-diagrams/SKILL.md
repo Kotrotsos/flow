@@ -34,8 +34,9 @@ Prefer the **`flow` MCP server** if configured (tools: `list_projects`,
 Otherwise use the REST API with env vars `FLOW_BASE_URL` and `FLOW_TOKEN`
 (same endpoints, `Authorization: Bearer $FLOW_TOKEN` — see
 `references/format.md` for the endpoint list). If neither is available, ask
-the user to open a design in Flow → inspector → "Agent access" → "Connect
-Claude via MCP", which produces a ready-made `claude mcp add` command.
+the user to open a design in Flow and click empty canvas so nothing is
+selected — the right-hand panel then shows "Agent access" → "Connect Claude
+via MCP", which produces a ready-made `claude mcp add` command.
 
 Tokens live 30 days; a 401 means log in again via `POST /api/auth/login`.
 
