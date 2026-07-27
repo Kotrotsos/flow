@@ -3,7 +3,7 @@ import { test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 process.env.FLOW_RATELIMIT = 'on'
 import { migrate, pool } from '../server/db.js'
-import { guard, checkLimit, getLimits, setLimits, usageByUser } from '../server/ratelimit.js'
+import { guard, checkLimit, getLimits, setLimits, usageByUser, RL_DEFAULTS } from '../server/ratelimit.js'
 
 const made = []
 async function newUser() {
@@ -40,12 +40,13 @@ test('agent: per-day cap blocks once the daily budget is spent', async () => {
   assert.equal(over.scope, 'agent-per-day')
 })
 
-test('mcp: default 5 per window — the 6th is blocked', async () => {
+test('mcp: default per-window cap — the call over the limit is blocked', async () => {
   const u = await newUser()
-  for (let i = 0; i < 5; i++) assert.equal((await guard(u, 'mcp')).ok, true)
-  const sixth = await guard(u, 'mcp')
-  assert.equal(sixth.ok, false)
-  assert.equal(sixth.scope, 'mcp-window')
+  const cap = RL_DEFAULTS.mcp.perWindow
+  for (let i = 0; i < cap; i++) assert.equal((await guard(u, 'mcp')).ok, true)
+  const over = await guard(u, 'mcp')
+  assert.equal(over.ok, false)
+  assert.equal(over.scope, 'mcp-window')
 })
 
 test('per-user overrides raise or lower the ceiling', async () => {

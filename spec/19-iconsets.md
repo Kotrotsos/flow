@@ -1,64 +1,74 @@
-[38;2;61;123;123;03m# Icon sets[39;00m
+# Icon sets
 
-[38;2;61;123;123;03m## Overview[39;00m
+## Overview
 
-Blocks,[38;2;187;187;187m [39mhubs[38;2;187;187;187m [39m[38;2;170;34;255;01mand[39;00m[38;2;187;187;187m [39micon[38;2;187;187;187m [39melements[38;2;187;187;187m [39mcan[38;2;187;187;187m [39mdraw[38;2;187;187;187m [39mtheir[38;2;187;187;187m [39micon[38;2;187;187;187m [39mfrom[38;2;187;187;187m [39mpluggable[38;2;187;187;187m [39micon[38;2;187;187;187m [39msets[38;2;102;102;102m.[39m
-The[38;2;187;187;187m [39mdefault[38;2;187;187;187m [39mset[38;2;187;187;187m [39m[38;2;0;128;0;01mis[39;00m[38;2;187;187;187m [39mthe[38;2;187;187;187m [39mbuilt[38;2;102;102;102m-[39m[38;2;170;34;255;01min[39;00m[38;2;187;187;187m [39mlucide[38;2;187;187;187m [39mline[38;2;187;187;187m [39micons[38;2;187;187;187m [39m(stroke,[38;2;187;187;187m [39mtinted[38;2;187;187;187m [39mby[38;2;187;187;187m [39mthe
-element[38;2;187;187;187m [39mcolor)[38;2;102;102;102m.[39m[38;2;187;187;187m [39mAdditional[38;2;187;187;187m [39msets[38;2;187;187;187m [39mare[38;2;187;187;187m [39mfull[38;2;102;102;102m-[39mcolor[38;2;187;187;187m [39mSVG[38;2;187;187;187m [39mcollections[38;2;187;187;187m [39mserved[38;2;187;187;187m [39mby[38;2;187;187;187m [39mthe
-server[38;2;187;187;187m [39m—[38;2;187;187;187m [39mcurrently[38;2;187;187;187m [39m[38;2;102;102;102m*[39m[38;2;102;102;102m*[39mAzure[38;2;102;102;102m*[39m[38;2;102;102;102m*[39m[38;2;187;187;187m [39m(Microsoft[38;2;186;33;33m'[39m[38;2;186;33;33ms official Azure Public Service[39m
-Icons,[38;2;187;187;187m [39m[38;2;102;102;102m~[39m[38;2;102;102;102m636[39m[38;2;187;187;187m [39micons);[38;2;187;187;187m [39mmore[38;2;187;187;187m [39msets[38;2;187;187;187m [39mcan[38;2;187;187;187m [39mbe[38;2;187;187;187m [39madded[38;2;187;187;187m [39mthe[38;2;187;187;187m [39msame[38;2;187;187;187m [39mway[38;2;102;102;102m.[39m
+Blocks, hubs and icon elements can draw their icon from pluggable icon sets.
+The default set is the built-in lucide line icons (stroke, tinted by the
+element color). Additional sets are full-color SVG collections served by the
+server — currently **Azure** (Microsoft's official Azure Public Service
+Icons, ~636 icons) and **Brand** (the workspace's own logos); more sets can
+be added the same way.
 
-[38;2;61;123;123;03m## Data model[39;00m
+## Data model
 
-Blocks[38;2;187;187;187m [39mgain[38;2;187;187;187m [39man[38;2;187;187;187m [39moptional[38;2;187;187;187m [39m`iconSet`[38;2;187;187;187m [39mfield:[38;2;187;187;187m [39mabsent[38;2;102;102;102m/[39m[38;2;0;128;0mnull[39m[38;2;187;187;187m [39mmeans[38;2;187;187;187m [39mlucide[38;2;187;187;187m [39m(`icon`[38;2;187;187;187m [39m[38;2;0;128;0;01mis[39;00m
-a[38;2;187;187;187m [39mlucide[38;2;187;187;187m [39mname);[38;2;187;187;187m [39m`[38;2;186;33;33m"[39m[38;2;186;33;33mazure[39m[38;2;186;33;33m"[39m`[38;2;187;187;187m [39mmeans[38;2;187;187;187m [39m`icon`[38;2;187;187;187m [39m[38;2;0;128;0;01mis[39;00m[38;2;187;187;187m [39ma[38;2;187;187;187m [39mslug[38;2;187;187;187m [39m[38;2;170;34;255;01min[39;00m[38;2;187;187;187m [39mthe[38;2;187;187;187m [39mazure[38;2;187;187;187m [39mset[38;2;187;187;187m [39m(e[38;2;102;102;102m.[39mg[38;2;102;102;102m.[39m
-`app[38;2;102;102;102m-[39mservices`,[38;2;187;187;187m [39m`azure[38;2;102;102;102m-[39mkubernetes[38;2;102;102;102m-[39mservice`)[38;2;102;102;102m.[39m[38;2;187;187;187m [39m`normalizeData`[38;2;187;187;187m [39mpasses[38;2;187;187;187m [39mthe[38;2;187;187;187m [39mfield
-through[38;2;187;187;187m [39muntouched[38;2;102;102;102m.[39m
+Blocks gain an optional `iconSet` field: absent/null means lucide (`icon` is
+a lucide name); `"azure"` / `"brand"` means `icon` is a slug in that set
+(e.g. `app-services`, `nxtphase-mark`). `normalizeData` passes the field
+through untouched.
 
-[38;2;61;123;123;03m## Pipeline[39;00m
+## Pipeline
 
-`scripts[38;2;102;102;102m/[39mbuild[38;2;102;102;102m-[39miconsets[38;2;102;102;102m.[39mmjs`[38;2;187;187;187m [39mreads[38;2;187;187;187m [39mthe[38;2;187;187;187m [39mraw[38;2;187;187;187m [39mdrop[38;2;187;187;187m [39m[38;2;170;34;255;01min[39;00m
-`asset[38;2;102;102;102m/[39mAzure_Public_Service_Icons[38;2;102;102;102m/[39mIcons[38;2;102;102;102m/[39m[38;2;102;102;102m*[39m[38;2;102;102;102m*[39m`[38;2;187;187;187m [39m(category[38;2;187;187;187m [39mfolders),[38;2;187;187;187m [39mslugs[38;2;187;187;187m [39meach
-filename[38;2;187;187;187m [39m(numeric[38;2;187;187;187m [39mprefix[38;2;187;187;187m [39m[38;2;170;34;255;01mand[39;00m[38;2;187;187;187m [39m`icon[38;2;102;102;102m-[39mservice`[38;2;187;187;187m [39mboilerplate[38;2;187;187;187m [39mstripped,[38;2;187;187;187m [39mlowercase,
-dashes),[38;2;187;187;187m [39mdedupes,[38;2;187;187;187m [39m[38;2;170;34;255;01mand[39;00m[38;2;187;187;187m [39mwrites[38;2;187;187;187m [39m`server[38;2;102;102;102m/[39miconsets[38;2;102;102;102m/[39mazure[38;2;102;102;102m/[39m[38;2;102;102;102m<[39mslug[38;2;102;102;102m>[39m[38;2;102;102;102m.[39msvg`[38;2;187;187;187m [39mplus
-`manifest[38;2;102;102;102m.[39mjson`[38;2;187;187;187m [39m(`[{[38;2;187;187;187m [39mname,[38;2;187;187;187m [39mtitle,[38;2;187;187;187m [39mcategory[38;2;187;187;187m [39m}]`,[38;2;187;187;187m [39mtitle[38;2;102;102;102m-[39msorted)[38;2;102;102;102m.[39m[38;2;187;187;187m [39mThe[38;2;187;187;187m [39mbuilt
-folder[38;2;187;187;187m [39m[38;2;0;128;0;01mis[39;00m[38;2;187;187;187m [39mcommitted;[38;2;187;187;187m [39mthe[38;2;187;187;187m [39msource[38;2;187;187;187m [39mzip[38;2;187;187;187m [39m[38;2;0;128;0;01mis[39;00m[38;2;187;187;187m [39mgitignored[38;2;102;102;102m.[39m
+`scripts/build-iconsets.mjs` reads the raw drop in
+`asset/Azure_Public_Service_Icons/Icons/**` (category folders), slugs each
+filename (numeric prefix and `icon-service` boilerplate stripped, lowercase,
+dashes), dedupes, and writes `server/iconsets/azure/<slug>.svg` plus
+`manifest.json` (`[{ name, title, category }]`, title-sorted). The built
+folder is committed; the source zip is gitignored.
 
-[38;2;61;123;123;03m## Serving[39;00m
+The **brand** set has no build pipeline: its SVGs and `manifest.json` are
+hand-maintained directly in `server/iconsets/brand/`. Current entries:
+`nxtphase-mark` (square Signal Green mark — the watermark default) and
+`nxtphase-wordmark` (wide black wordmark). To add a logo, drop a
+`[a-z0-9-]`-slugged `.svg` in the folder and append its
+`{ name, title, category }` to the manifest.
 
-`GET[38;2;187;187;187m [39m[38;2;102;102;102m/[39miconsets[38;2;102;102;102m/[39m[38;2;102;102;102m<[39mset[38;2;102;102;102m>[39m[38;2;102;102;102m/[39mmanifest[38;2;102;102;102m.[39mjson`[38;2;187;187;187m [39m[38;2;170;34;255;01mand[39;00m[38;2;187;187;187m [39m`GET[38;2;187;187;187m [39m[38;2;102;102;102m/[39miconsets[38;2;102;102;102m/[39m[38;2;102;102;102m<[39mset[38;2;102;102;102m>[39m[38;2;102;102;102m/[39m[38;2;102;102;102m<[39mslug[38;2;102;102;102m>[39m[38;2;102;102;102m.[39msvg`[38;2;187;187;187m [39m—
-public,[38;2;187;187;187m [39m`express[38;2;102;102;102m.[39m[38;2;0;128;0;01mstatic[39;00m`[38;2;187;187;187m [39mwith[38;2;187;187;187m [39m[38;2;102;102;102m1[39m[38;2;102;102;102m-[39mday[38;2;187;187;187m [39mcache,[38;2;187;187;187m [39mfollowed[38;2;187;187;187m [39mby[38;2;187;187;187m [39ma[38;2;187;187;187m [39m[38;2;102;102;102m404[39m[38;2;187;187;187m [39mbackstop[38;2;187;187;187m [39mso
-misses[38;2;187;187;187m [39mnever[38;2;187;187;187m [39mfall[38;2;187;187;187m [39mthrough[38;2;187;187;187m [39mto[38;2;187;187;187m [39mthe[38;2;187;187;187m [39mSPA[38;2;187;187;187m [39m(the[38;2;187;187;187m [39mSPA[38;2;187;187;187m [39mfallback[38;2;187;187;187m [39malso[38;2;187;187;187m [39mexcludes
-`[38;2;102;102;102m/[39miconsets[38;2;102;102;102m/[39m`)[38;2;102;102;102m.[39m
+## Serving
 
-[38;2;61;123;123;03m## Rendering[39;00m
+`GET /iconsets/<set>/manifest.json` and `GET /iconsets/<set>/<slug>.svg` —
+public, `express.static` with 1-day cache, followed by a 404 backstop so
+misses never fall through to the SPA (the SPA fallback also excludes
+`/iconsets/`).
 
-[38;2;102;102;102m-[39m[38;2;187;187;187m [39m[38;2;102;102;102m*[39m[38;2;102;102;102m*[39mEditor[38;2;102;102;102m*[39m[38;2;102;102;102m*[39m[38;2;187;187;187m [39m(`client[38;2;102;102;102m/[39msrc[38;2;102;102;102m/[39micons[38;2;102;102;102m.[39mjsx`):[38;2;187;187;187m [39m`Icon`[38;2;187;187;187m [39mtakes[38;2;187;187;187m [39ma[38;2;187;187;187m [39m`set`[38;2;187;187;187m [39mprop;[38;2;187;187;187m [39mnon[38;2;102;102;102m-[39mlucide
-[38;2;187;187;187m  [39msets[38;2;187;187;187m [39mrender[38;2;187;187;187m [39man[38;2;187;187;187m [39m`[38;2;102;102;102m<[39mimg[38;2;187;187;187m [39msrc[38;2;102;102;102m=[39m[38;2;186;33;33m"[39m[38;2;186;33;33m/iconsets/<set>/<name>.svg[39m[38;2;186;33;33m"[39m[38;2;102;102;102m>[39m`[38;2;187;187;187m [39m(full[38;2;102;102;102m-[39mcolor,[38;2;187;187;187m [39mso
-[38;2;187;187;187m  [39mthe[38;2;187;187;187m [39melement[38;2;187;187;187m [39mcolor[38;2;187;187;187m [39mdoes[38;2;187;187;187m [39m[38;2;170;34;255;01mnot[39;00m[38;2;187;187;187m [39mtint[38;2;187;187;187m [39mit)[38;2;102;102;102m.[39m
-[38;2;102;102;102m-[39m[38;2;187;187;187m [39m[38;2;102;102;102m*[39m[38;2;102;102;102m*[39mIcon[38;2;187;187;187m [39mpicker[38;2;102;102;102m*[39m[38;2;102;102;102m*[39m[38;2;187;187;187m [39m(inspector):[38;2;187;187;187m [39ma[38;2;187;187;187m [39mDefault[38;2;102;102;102m/[39mAzure[38;2;187;187;187m [39msegmented[38;2;187;187;187m [39mcontrol[38;2;187;187;187m [39mabove[38;2;187;187;187m [39mthe
-[38;2;187;187;187m  [39mgrid[38;2;102;102;102m.[39m[38;2;187;187;187m [39mAzure[38;2;187;187;187m [39mmode[38;2;187;187;187m [39mshows[38;2;187;187;187m [39ma[38;2;187;187;187m [39msearch[38;2;187;187;187m [39mbox[38;2;187;187;187m [39m(title[38;2;187;187;187m [39m[38;2;102;102;102m+[39m[38;2;187;187;187m [39mcategory[38;2;187;187;187m [39m[38;2;0;128;0;01mmatch[39;00m,[38;2;187;187;187m [39mfirst[38;2;187;187;187m [39m[38;2;102;102;102m72[39m
-[38;2;187;187;187m  [39mhits)[38;2;187;187;187m [39mover[38;2;187;187;187m [39mthe[38;2;187;187;187m [39mmanifest,[38;2;187;187;187m [39mloaded[38;2;187;187;187m [39mlazily[38;2;187;187;187m [39mon[38;2;187;187;187m [39mfirst[38;2;187;187;187m [39mopen[38;2;102;102;102m.[39m[38;2;187;187;187m [39mChoosing[38;2;187;187;187m [39ma[38;2;187;187;187m [39mdefault
-[38;2;187;187;187m  [39micon[38;2;187;187;187m [39mclears[38;2;187;187;187m [39m`iconSet`[38;2;102;102;102m.[39m
-[38;2;102;102;102m-[39m[38;2;187;187;187m [39m[38;2;102;102;102m*[39m[38;2;102;102;102m*[39mServer[38;2;187;187;187m [39mSVG[38;2;102;102;102m*[39m[38;2;102;102;102m*[39m[38;2;187;187;187m [39m(`server[38;2;102;102;102m/[39msvg[38;2;102;102;102m.[39mjs`):[38;2;187;187;187m [39m[38;2;0;128;0;01mfor[39;00m[38;2;187;187;187m [39m`iconSet`[38;2;187;187;187m [39mblocks[38;2;187;187;187m [39mthe[38;2;187;187;187m [39mfile[38;2;187;187;187m [39mcontent[38;2;187;187;187m [39m[38;2;0;128;0;01mis[39;00m
-[38;2;187;187;187m  [39minlined[38;2;187;187;187m [39m[38;2;0;128;0;01mas[39;00m[38;2;187;187;187m [39ma[38;2;187;187;187m [39mnested[38;2;187;187;187m [39m`[38;2;102;102;102m<[39msvg[38;2;102;102;102m>[39m`[38;2;187;187;187m [39mwith[38;2;187;187;187m [39minjected[38;2;187;187;187m [39mx[38;2;102;102;102m/[39my[38;2;102;102;102m/[39msize[38;2;187;187;187m [39m(root[38;2;187;187;187m [39mwidth[38;2;102;102;102m/[39mheight
-[38;2;187;187;187m  [39mstripped)[38;2;102;102;102m.[39m[38;2;187;187;187m [39mSet[38;2;187;187;187m [39m[38;2;170;34;255;01mand[39;00m[38;2;187;187;187m [39mname[38;2;187;187;187m [39mare[38;2;187;187;187m [39m`[a[38;2;102;102;102m-[39mz0[38;2;102;102;102m-[39m[38;2;102;102;102m9[39m[38;2;102;102;102m-[39m]`[38;2;187;187;187m [39mallowlisted[38;2;187;187;187m [39m—[38;2;187;187;187m [39mstored[38;2;187;187;187m [39mdesign[38;2;187;187;187m [39mdata
-[38;2;187;187;187m  [39mcan[38;2;187;187;187m [39mnever[38;2;187;187;187m [39maddress[38;2;187;187;187m [39marbitrary[38;2;187;187;187m [39mfiles[38;2;102;102;102m.[39m
-[38;2;102;102;102m-[39m[38;2;187;187;187m [39m[38;2;102;102;102m*[39m[38;2;102;102;102m*[39mPNG[38;2;187;187;187m [39m[38;2;0;128;0;01mexport[39;00m[38;2;102;102;102m*[39m[38;2;102;102;102m*[39m:[38;2;187;187;187m [39m`[38;2;102;102;102m.[39mdcic`[38;2;187;187;187m [39mspans[38;2;187;187;187m [39mcontaining[38;2;187;187;187m [39man[38;2;187;187;187m [39m`[38;2;102;102;102m<[39mimg[38;2;102;102;102m>[39m`[38;2;187;187;187m [39mare[38;2;187;187;187m [39mdrawn[38;2;187;187;187m [39mvia
-[38;2;187;187;187m  [39m`drawImage`[38;2;187;187;187m [39m(same[38;2;102;102;102m-[39morigin,[38;2;187;187;187m [39mcanvas[38;2;187;187;187m [39mstays[38;2;187;187;187m [39mclean)[38;2;102;102;102m.[39m
+## Rendering
 
-[38;2;61;123;123;03m## Agent & MCP awareness
+- **Editor** (`client/src/icons.jsx`): `Icon` takes a `set` prop; non-lucide
+  sets render an `<img src="/iconsets/<set>/<name>.svg">` (full-color, so
+  the element color does not tint it).
+- **Icon picker** (inspector): a Default/Azure/Brand segmented control above
+  the grid. Non-default modes share one grid component (`_svgIconGrid`) with
+  a search box (title + category match, first 72 hits) over the set's
+  manifest, loaded lazily on first open. Choosing a default icon clears
+  `iconSet`.
+- **Server SVG** (`server/svg.js`): for `iconSet` blocks the file content is
+  inlined as a nested `<svg>` with injected x/y/size (root width/height
+  stripped). Set and name are `[a-z0-9-]` allowlisted — stored design data
+  can never address arbitrary files.
+- **PNG export**: `.dcic` spans containing an `<img>` are drawn via
+  `drawImage` (same-origin, canvas stays clean).
 
-The design agent's system prompt documents `iconSet`, the azure catalog, and
-the icon-plus-text-label pattern for cloud architecture briefs; its
-`find_icons` tool searches both catalogs so slugs are resolved, never guessed.
-MCP clients get the same via the `list_icons` tool. Both are backed by
-`searchIcons` in `server/icons.js` (manifest cached, 40-result cap).
+## Agent & MCP awareness
 
-## Acceptance criteria[39;00m
+The design agent's system prompt documents `iconSet`, the azure and brand
+catalogs, and the icon-plus-text-label pattern for cloud architecture briefs;
+its `find_icons` tool searches all catalogs so slugs are resolved, never
+guessed. MCP clients get the same via the `list_icons` tool. Both are backed
+by `searchIcons` in `server/icons.js` (manifests cached, 40-result cap).
 
-[38;2;102;102;102m1.[39m[38;2;187;187;187m [39mManifest[38;2;187;187;187m [39mserves[38;2;187;187;187m [39m[38;2;102;102;102m500[39m[38;2;102;102;102m+[39m[38;2;187;187;187m [39mentries,[38;2;187;187;187m [39meach[38;2;187;187;187m [39m`{[38;2;187;187;187m [39mname,[38;2;187;187;187m [39mtitle,[38;2;187;187;187m [39mcategory[38;2;187;187;187m [39m}`[38;2;102;102;102m.[39m
-[38;2;102;102;102m2.[39m[38;2;187;187;187m [39mIcon[38;2;187;187;187m [39mmisses[38;2;187;187;187m [39m[38;2;170;34;255;01mand[39;00m[38;2;187;187;187m [39mtraversal[38;2;187;187;187m [39mattempts[38;2;187;187;187m [39m[38;2;102;102;102m404[39m[38;2;187;187;187m [39m(never[38;2;187;187;187m [39mthe[38;2;187;187;187m [39mSPA[38;2;187;187;187m [39mpage)[38;2;102;102;102m.[39m
-[38;2;102;102;102m3.[39m[38;2;187;187;187m [39m`renderSVG`[38;2;187;187;187m [39minlines[38;2;187;187;187m [39mazure[38;2;187;187;187m [39micons[38;2;187;187;187m [39m[38;2;170;34;255;01min[39;00m[38;2;187;187;187m [39mpublic[38;2;187;187;187m [39mshare[38;2;187;187;187m [39mSVGs;[38;2;187;187;187m [39mhostile[38;2;187;187;187m [39mnames
-[38;2;187;187;187m   [39mrender[38;2;187;187;187m [39mnothing[38;2;187;187;187m [39m[38;2;170;34;255;01mand[39;00m[38;2;187;187;187m [39mleak[38;2;187;187;187m [39mnothing[38;2;102;102;102m.[39m
-[38;2;102;102;102m4.[39m[38;2;187;187;187m [39mDefault[38;2;187;187;187m [39mset[38;2;187;187;187m [39mbehaves[38;2;187;187;187m [39mexactly[38;2;187;187;187m [39m[38;2;0;128;0;01mas[39;00m[38;2;187;187;187m [39mbefore[38;2;187;187;187m [39m(`iconSet`[38;2;187;187;187m [39mabsent)[38;2;102;102;102m.[39m
+## Acceptance criteria
+
+1. Azure manifest serves 500+ entries, brand manifest 2+, each
+   `{ name, title, category }`.
+2. Icon misses and traversal attempts 404 (never the SPA page).
+3. `renderSVG` inlines azure/brand icons in public share SVGs; hostile names
+   render nothing and leak nothing.
+4. Default set behaves exactly as before (`iconSet` absent).

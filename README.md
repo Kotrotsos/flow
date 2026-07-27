@@ -168,6 +168,23 @@ Stream events: `run` (carries runId), `status`, `text`, `design` (full
 blocks/conns after each change), `verify` (report), `name`, `question`
 (pauses the run), `done`, `error`, `stopped`.
 
+## Use Flow from your coding agent
+
+`skills/flow-diagrams/` is an Agent Skill for Claude Code and compatible
+agents: it teaches a local agent to read your
+codebase, author a diagram in your Flow workspace (via the MCP server at
+`/mcp` or the REST API), verify it until clean, and keep iterating alongside
+you — open editors pick up external saves live, so the diagram appears on
+the canvas as the agent works. Install by copying the folder into
+`~/.claude/skills/` (or a project's `.claude/skills/`), then ask your agent
+for e.g. "diagram this repo's architecture in Flow". Connection setup: click
+"Agent access" in the top header on any page for a ready-made
+`claude mcp add` command.
+
+By default the skill stamps the workspace logo (the `brand` icon set, see
+`spec/19`) in the top-right corner of new designs — it's an ordinary block
+you can move or delete.
+
 ## Agent integration
 
 An agent creates diagrams with three calls:
@@ -230,7 +247,10 @@ Brands additionally define `titleWeight` and `bodyWeight` in their config
   `#8b93a1` gray
 - `icon`: lucide name, one of `cpu wrench square-terminal corner-down-left
   database server cloud git-branch box layers code terminal brain
-  message-square zap file-text check lock pin arrow-right folder globe`
+  message-square zap file-text check lock pin arrow-right folder globe`;
+  or set `iconSet` to `"azure"` (636 full-color Azure service icons) or
+  `"brand"` (workspace logos) with `icon` as a slug from that set's
+  manifest (`/iconsets/<set>/manifest.json`, see `spec/19`)
 
 Connector format (sides: `top|right|bottom|left`; ports `0..2` sit at 1/4,
 1/2, 3/4 of the side):

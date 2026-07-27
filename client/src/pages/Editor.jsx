@@ -2,6 +2,7 @@ import React from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { api, getToken } from '../api.js'
 import { Icon, BLOCK_ICONS } from '../icons.jsx'
+import { McpConnectDialog } from '../McpConnect.jsx'
 import { getTheme, setTheme } from '../theme.js'
 import { effectiveBrand, ensureBrandFonts, blockVisual, fontCss, ensureFont, FONT_GROUPS, WEIGHTS } from '../brand.js'
 import { createAutosave, createHistory, blocksInRect, alignBlocks, distributeBlocks, computeSnap } from '../editor-core.js'
@@ -84,7 +85,7 @@ class SchematicEditor extends React.Component {
     hoverBlock: null,
     settings: { theme: getTheme(), showGrid: true, snapGrid: false, alignTol: 30 },
     settingsOpen: false,
-    historyOpen: false, revisions: null, previewRev: null,
+    historyOpen: false, revisions: null, previewRev: null, externalRev: null,
     linkOpen: false, shareInfo: null, copied: '', mcpOpen: false,
     studioOpen: false, studioText: '', studioErr: null,
     shareOpen: false, shareBg: true, sharePreview: null,
@@ -135,12 +136,14 @@ class SchematicEditor extends React.Component {
         const brand = brands.find((b) => b.id === brandId)
         if (brand) ensureBrandFonts(brand.config)
         blocks.forEach((b) => { if (b.font) ensureFont(b.font) })
+        this._remoteStamp = design.updated_at
         this.setState(
           { design, name: design.name, blocks, conns, brands, brandId, loaded: true, hasCheckpoint: !!design.checkpoint_at, shareInfo: design.share_token ? { shareToken: design.share_token, urls: { page: `${location.origin}/s/${design.share_token}`, svg: `${location.origin}/s/${design.share_token}.svg`, json: `${location.origin}/s/${design.share_token}.json` } } : null },
           () => this._fitView()
         )
       })
       .catch((e) => this.setState({ loadError: e.message }))
+    this._pollTimer = setInterval(this._pollRemote, 4000)
   }
   componentWillUnmount() {
     window.removeEventListener('pointermove', this._onMove)
@@ -150,7 +153,48 @@ class SchematicEditor extends React.Component {
     window.removeEventListener('beforeunload', this._flushSave)
     if (this._canvasEl) this._canvasEl.removeEventListener('wheel', this._onWheel)
     if (this._agentFetchAbort) this._agentFetchAbort.abort()
+    if (this._pollTimer) clearInterval(this._pollTimer)
     this._flushSave()
+  }
+
+  // ---------- external changes (MCP / REST agents) ----------
+  // The design can be rewritten outside this tab — an MCP client, the REST
+  // API, another session. Poll updated_at and pick up external saves: applied
+  // directly when the canvas is clean, offered via a banner when local edits
+  // would be clobbered.
+  _pollRemote = async () => {
+    const st = this.state
+    if (!st.loaded || document.hidden || this._drag) return
+    if (st.agentBusy || st.previewRev || st.saveState === 'saving') return
+    try {
+      const { design } = await api(`/designs/${this.props.designId}`)
+      if (design.updated_at === this._remoteStamp) return
+      if (this._drag || this.state.agentBusy || this.state.previewRev || this.state.saveState === 'saving') return
+      if (this.state.saveState === 'dirty') {
+        if (design.updated_at !== this._ignoreStamp) this.setState({ externalRev: design })
+        return
+      }
+      this._applyRemote(design)
+    } catch (e) { /* transient — retry on the next tick */ }
+  }
+
+  _applyRemote(design) {
+    let data = design.data || {}
+    if (!Array.isArray(data.blocks) && Array.isArray(data.nodes)) data = fromLegacy(data)
+    const blocks = Array.isArray(data.blocks) ? data.blocks : []
+    const conns = Array.isArray(data.conns) ? data.conns : []
+    this._remoteStamp = design.updated_at
+    this._ignoreStamp = null
+    this._reseedFrom(blocks, conns)
+    blocks.forEach((b) => { if (b.font) ensureFont(b.font) })
+    const brand = this.state.brands.find((b) => b.id === design.brand_id)
+    if (brand) ensureBrandFonts(brand.config)
+    this._snapHist('external')
+    this.setState({
+      blocks, conns, name: design.name, brandId: design.brand_id || null,
+      saveState: 'saved', sel: null, externalRev: null,
+      hasCheckpoint: !!design.checkpoint_at,
+    }, () => this._fitView())
   }
 
   // ---------- design agent ----------
@@ -393,8 +437,9 @@ class SchematicEditor extends React.Component {
       brandId: this.state.brandId,
       data: { blocks: this.state.blocks, conns: this.state.conns },
     })
-      .then(() => {
-        if (this._editSeq === seq) { this.setState({ saveState: 'saved' }); this._autosave.cancel() }
+      .then(({ design }) => {
+        if (design) this._remoteStamp = design.updated_at
+        if (this._editSeq === seq) { this.setState({ saveState: 'saved', externalRev: null }); this._autosave.cancel() }
         else { this.setState({ saveState: 'dirty' }); this._autosave.touch() }
       })
       .catch(() => { this.setState({ saveState: 'dirty' }); this._autosave.touch() })
@@ -1031,12 +1076,12 @@ class SchematicEditor extends React.Component {
       ),
       showIconGrid && this._L('Icon', true),
       showIconGrid && h('div', { style: { marginBottom: 8 } },
-        this._seg([{ v: '', t: 'Default' }, { v: 'azure', t: 'Azure' }], this._pickSetFor(b), (v) => {
-          if (v === 'azure') { this._loadIconset('azure'); this.setState({ iconQuery: '' }) }
+        this._seg([{ v: '', t: 'Default' }, { v: 'azure', t: 'Azure' }, { v: 'brand', t: 'Brand' }], this._pickSetFor(b), (v) => {
+          if (v) { this._loadIconset(v); this.setState({ iconQuery: '' }) }
           else if (b.iconSet) this._upBlock(b.id, { iconSet: null, icon: this.ICONS.includes(b.icon) ? b.icon : 'box' })
           this.setState({ pickSet: { id: b.id, set: v } })
         })),
-      showIconGrid && this._pickSetFor(b) === 'azure' ? this._azureIconGrid(b) :
+      showIconGrid && this._pickSetFor(b) ? this._svgIconGrid(b, this._pickSetFor(b)) :
       showIconGrid && h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 6 } },
         this.ICONS.map((nm) => h('button', { key: nm, onClick: () => this._upBlock(b.id, { icon: nm, iconSet: null }), title: nm, style: { aspectRatio: '1', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', borderRadius: 7, background: b.icon === nm && !b.iconSet ? this._tint(b.color, 22) : 'var(--surface-app)', border: '1px solid ' + (b.icon === nm && !b.iconSet ? b.color : 'var(--border-default)'), color: b.icon === nm && !b.iconSet ? b.color : 'var(--text-secondary)' } }, h(Icon, { name: nm, size: 16 })))),
       !isIcon && this._L('Font', true),
@@ -1174,15 +1219,15 @@ class SchematicEditor extends React.Component {
       .catch(() => { this._iconsets[set] = [] })
   }
 
-  _azureIconGrid(b) {
-    const entries = (this._iconsets && this._iconsets.azure) || null
+  _svgIconGrid(b, set) {
+    const entries = (this._iconsets && this._iconsets[set]) || null
     const q = (this.state.iconQuery || '').toLowerCase().trim()
     const hits = entries
       ? (q ? entries.filter((e) => e.title.toLowerCase().includes(q) || e.category.includes(q)) : entries).slice(0, 72)
       : []
     return h('div', null,
       h('input', {
-        value: this.state.iconQuery || '', placeholder: 'Search 600+ Azure icons…',
+        value: this.state.iconQuery || '', placeholder: set === 'azure' ? 'Search 600+ Azure icons…' : 'Search brand icons…',
         onChange: (e) => this.setState({ iconQuery: e.target.value }),
         style: { width: '100%', boxSizing: 'border-box', background: 'var(--surface-input)', border: '1px solid var(--border-default)', borderRadius: 7, padding: '7px 9px', color: 'var(--text-primary)', font: '500 11.5px/1.3 var(--font-ui)', outline: 'none', marginBottom: 8 },
       }),
@@ -1191,9 +1236,9 @@ class SchematicEditor extends React.Component {
         : h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 6, maxHeight: 236, overflowY: 'auto' } },
             hits.map((e) => h('button', {
               key: e.name, title: `${e.title} · ${e.category}`,
-              onClick: () => this._upBlock(b.id, { icon: e.name, iconSet: 'azure' }),
-              style: { aspectRatio: '1', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', borderRadius: 7, padding: 4, background: b.icon === e.name && b.iconSet === 'azure' ? this._tint(b.color, 22) : 'var(--surface-app)', border: '1px solid ' + (b.icon === e.name && b.iconSet === 'azure' ? b.color : 'var(--border-default)') },
-            }, h(Icon, { name: e.name, size: 18, set: 'azure' })))))
+              onClick: () => this._upBlock(b.id, { icon: e.name, iconSet: set }),
+              style: { aspectRatio: '1', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', borderRadius: 7, padding: 4, background: b.icon === e.name && b.iconSet === set ? this._tint(b.color, 22) : 'var(--surface-app)', border: '1px solid ' + (b.icon === e.name && b.iconSet === set ? b.color : 'var(--border-default)') },
+            }, h(Icon, { name: e.name, size: 18, set })))))
   }
 
   _panelMulti(ids) {
@@ -1435,37 +1480,7 @@ class SchematicEditor extends React.Component {
   }
 
   _renderMcpHelp() {
-    const st = this.state
-    const origin = location.origin
-    const token = localStorage.getItem('flow.token') || '<token>'
-    const cmd = `claude mcp add --transport http flow ${origin}/mcp --header "Authorization: Bearer ${token}"`
-    const json = JSON.stringify({ mcpServers: { flow: { type: 'http', url: `${origin}/mcp`, headers: { Authorization: `Bearer ${token}` } } } }, null, 2)
-    const codeBox = (text, key, mono) => h('div', { style: { position: 'relative', marginTop: 8 } },
-      h('pre', { style: { margin: 0, background: 'var(--term-bg, #0e1116)', color: 'var(--term-fg, #c9d1de)', border: '1px solid var(--border-default)', borderRadius: 9, padding: '12px 90px 12px 14px', font: '500 11px/1.6 var(--font-mono)', whiteSpace: 'pre-wrap', wordBreak: 'break-all', maxHeight: 150, overflowY: 'auto' } }, text),
-      h('button', { onClick: () => this._copy(text, key), style: { position: 'absolute', top: 8, right: 8, cursor: 'pointer', background: 'var(--surface-raised)', border: '1px solid var(--border-default)', color: st.copied === key ? 'var(--success, #3fb950)' : 'var(--text-secondary)', borderRadius: 7, padding: '6px 11px', font: '600 11px/1 var(--font-ui)' } }, st.copied === key ? 'Copied' : 'Copy'))
-    const hd = (t) => h('div', { style: { font: '700 10px/1 var(--font-mono)', letterSpacing: '.1em', textTransform: 'uppercase', color: 'var(--text-muted)', margin: '18px 0 4px' } }, t)
-    const body = (t) => h('div', { style: { font: '400 12.5px/1.55 var(--font-ui)', color: 'var(--text-secondary)' } }, t)
-    return h('div', { onPointerDown: (e) => { if (e.target === e.currentTarget) this.setState({ mcpOpen: false }) }, style: { position: 'absolute', inset: 0, zIndex: 60, background: 'rgba(4,7,12,.62)', display: 'flex', alignItems: 'center', justifyContent: 'center' } },
-      h('div', { style: { width: 620, maxWidth: '94vw', maxHeight: '86vh', background: 'var(--surface-panel)', border: '1px solid var(--border-strong)', borderRadius: 12, boxShadow: 'var(--shadow-lg)', overflow: 'hidden', display: 'flex', flexDirection: 'column' } },
-        h('div', { style: { display: 'flex', alignItems: 'center', gap: 10, padding: '15px 20px', borderBottom: '1px solid var(--border-default)', background: 'var(--surface-app)', flex: 'none' } },
-          h('span', { style: { color: 'var(--accent)', display: 'flex' } }, h(Icon, { name: 'square-terminal', size: 16 })),
-          h('span', { style: { font: '600 14px/1 var(--font-ui)', color: 'var(--text-strong)', flex: 1 } }, 'Connect Claude via MCP'),
-          h('button', { onClick: () => this.setState({ mcpOpen: false }), title: 'Close', style: { border: 'none', background: 'transparent', cursor: 'pointer', color: 'var(--text-muted)', display: 'flex' } }, h(Icon, { name: 'x', size: 18 }))),
-        h('div', { style: { padding: '4px 20px 20px', overflowY: 'auto' } },
-          hd('What it is'),
-          body('Flow speaks the Model Context Protocol. Any MCP client — Claude Code, Claude Desktop, your own agents — can list projects, create and edit designs, search the icon catalogs, run the design agent on a brief, tidy layouts, and publish share links. The commands below are pre-filled with this server and your personal access token.'),
-          hd('Claude Code — one command'),
-          codeBox(cmd, 'mcp-cmd'),
-          body('Run it in any terminal. New Claude Code sessions get the flow tools automatically.'),
-          hd('Claude Desktop — settings › connectors › edit config'),
-          codeBox(json, 'mcp-json'),
-          hd('Then just ask Claude'),
-          h('ul', { style: { margin: '6px 0 0', paddingLeft: 18, font: '400 12.5px/1.7 var(--font-ui)', color: 'var(--text-secondary)' } },
-            h('li', null, '“Create a design in Flow of our payment pipeline and share it.”'),
-            h('li', null, '“Generate an Azure architecture diagram in Flow: Front Door, App Service, SQL.”'),
-            h('li', null, '“Tidy up design 14 and give me the share link.”')),
-          h('div', { style: { marginTop: 16, font: '400 11px/1.5 var(--font-ui)', color: 'var(--text-muted)', borderTop: '1px solid var(--border-default)', paddingTop: 12 } },
-            'The token is your login for the API — treat it like a password. It expires after 30 days; reopen this dialog for a fresh command.'))))
+    return h(McpConnectDialog, { onClose: () => this.setState({ mcpOpen: false }) })
   }
 
   _renderHistory() {
@@ -1497,6 +1512,15 @@ class SchematicEditor extends React.Component {
       h('span', { style: { font: '600 11px/1.4 var(--font-mono)', color: 'var(--warning, #e3b341)' } }, `previewing revision · ${new Date(pr.created_at).toLocaleString()}`),
       h('button', { onClick: () => this._restoreRevision(pr.id), style: { cursor: 'pointer', background: 'var(--accent)', border: 'none', color: '#fff', borderRadius: 7, padding: '6px 12px', font: '600 11px/1 var(--font-ui)' } }, 'Restore'),
       h('button', { onClick: this._exitPreview, style: { cursor: 'pointer', background: 'var(--surface-raised)', border: '1px solid var(--border-default)', color: 'var(--text-secondary)', borderRadius: 7, padding: '6px 12px', font: '600 11px/1 var(--font-ui)' } }, 'Exit preview'))
+  }
+
+  _renderExternalBanner() {
+    const ext = this.state.externalRev
+    if (!ext || this.state.previewRev) return null
+    return h('div', { style: { position: 'absolute', top: 14, left: '50%', transform: 'translateX(-50%)', zIndex: 40, display: 'flex', alignItems: 'center', gap: 12, background: 'var(--surface-panel)', border: '1px solid var(--warning, #e3b341)', borderRadius: 10, boxShadow: 'var(--shadow-md)', padding: '9px 14px' } },
+      h('span', { style: { font: '600 11px/1.4 var(--font-mono)', color: 'var(--warning, #e3b341)' } }, 'design changed outside this editor'),
+      h('button', { onClick: () => this._applyRemote(ext), title: 'Discards your unsaved edits (still available via undo)', style: { cursor: 'pointer', background: 'var(--accent)', border: 'none', color: '#fff', borderRadius: 7, padding: '6px 12px', font: '600 11px/1 var(--font-ui)' } }, 'Load newest'),
+      h('button', { onClick: () => { this._ignoreStamp = ext.updated_at; this.setState({ externalRev: null }) }, title: 'Keep editing — your next save overwrites the external change (recoverable from version history)', style: { cursor: 'pointer', background: 'var(--surface-raised)', border: '1px solid var(--border-default)', color: 'var(--text-secondary)', borderRadius: 7, padding: '6px 12px', font: '600 11px/1 var(--font-ui)' } }, 'Keep mine'))
   }
 
   _renderZoomBar(view) {
@@ -1752,7 +1776,8 @@ class SchematicEditor extends React.Component {
           ),
           this._renderZoomBar(view),
           this._renderAgentLog(),
-          this._renderPreviewBanner()
+          this._renderPreviewBanner(),
+          this._renderExternalBanner()
         ),
         // inspector
         h('div', { className: 'stx', style: { width: 288, flex: 'none', background: 'var(--surface-panel)', borderLeft: '1px solid var(--border-default)', display: 'flex', flexDirection: 'column', overflowY: 'auto' } },

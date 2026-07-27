@@ -15,11 +15,12 @@ Implementation: `server/mcp.js`, mounted in `server/app.js`.
   rejected at initialize.
 - Every tool enforces ownership (admin sees all), identical to REST semantics.
 
-In-app help: the editor inspector's empty state has an "Agent access"
-section — "Connect Claude via MCP" opens a dialog with a copyable
-`claude mcp add` one-liner and a Claude Desktop config snippet, both
-pre-filled with the server origin and the signed-in user's token (30-day
-TTL noted in the dialog).
+In-app help: an "Agent access" button in the global header (every page) and
+an "Agent access" section in the editor inspector's empty state both open
+the shared "Connect Claude via MCP" dialog (`client/src/McpConnect.jsx`)
+with a copyable `claude mcp add` one-liner and a Claude Desktop config
+snippet, both pre-filled with the server origin and the signed-in user's
+token (30-day TTL noted in the dialog).
 
 Client config example:
 
@@ -64,8 +65,10 @@ never protocol errors.
 ## Rate limits
 
 Mutating tools (`create_project`, `create_design`, `update_design`,
-`delete_design`, `auto_layout`, `share_design`) are limited to **5 per rolling
-30 minutes** per user; read-only tools are unlimited. `generate_design` instead
+`delete_design`, `auto_layout`, `share_design`) are limited to **60 per rolling
+30 minutes** per user — generous enough for an interactive agent editing
+session (see spec 21), still a hard stop for a runaway loop; read-only tools
+are unlimited. `generate_design` instead
 counts against the agent limit (2/min, 10/day). Over-limit returns an `isError`
 result with the reason. Defaults are admin-overridable per user (spec 20).
 

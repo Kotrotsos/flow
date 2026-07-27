@@ -1,7 +1,8 @@
 // Icon catalog search — one lookup shared by the design agent's find_icons
 // tool and the MCP list_icons tool. Sets: 'lucide' (built-in line icons,
-// tinted by element color) and 'azure' (full-color Azure service icons built
-// by scripts/build-iconsets.mjs).
+// tinted by element color), 'azure' (full-color Azure service icons built
+// by scripts/build-iconsets.mjs) and 'brand' (workspace logos, committed
+// directly to server/iconsets/brand/).
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -15,17 +16,20 @@ export const LUCIDE_ICONS = [
   'folder', 'globe',
 ]
 
-let azureCatalog = null
-function azure() {
-  if (azureCatalog) return azureCatalog
+const catalogs = new Map()
+function catalog(set) {
+  if (catalogs.has(set)) return catalogs.get(set)
+  let entries
   try {
-    azureCatalog = JSON.parse(fs.readFileSync(path.join(__dirname, 'iconsets', 'azure', 'manifest.json'), 'utf8'))
+    entries = JSON.parse(fs.readFileSync(path.join(__dirname, 'iconsets', set, 'manifest.json'), 'utf8'))
   } catch {
-    azureCatalog = []
+    entries = []
   }
-  return azureCatalog
+  catalogs.set(set, entries)
+  return entries
 }
 
+const SVG_SETS = ['azure', 'brand']
 const CAP = 40
 
 export function searchIcons(query, set) {
@@ -37,10 +41,11 @@ export function searchIcons(query, set) {
       if (name.includes(q)) out.push({ set: 'lucide', name, title: name })
     }
   }
-  if (!set || set === 'azure') {
-    for (const e of azure()) {
+  for (const s of SVG_SETS) {
+    if (set && set !== s) continue
+    for (const e of catalog(s)) {
       if (e.name.includes(q) || e.title.toLowerCase().includes(q) || e.category.toLowerCase().includes(q)) {
-        out.push({ set: 'azure', name: e.name, title: e.title, category: e.category })
+        out.push({ set: s, name: e.name, title: e.title, category: e.category })
         if (out.length >= CAP) break
       }
     }
